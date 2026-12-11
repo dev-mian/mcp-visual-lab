@@ -4,6 +4,7 @@ dist-ssr
 .git
 .github
 .gitignore
+docs
 .env
 .env.*
 *.local
