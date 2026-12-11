@@ -1,35 +1,35 @@
-# orders-mcp-server — Servidor MCP Real (Fase 2)
+# orders-mcp-server — Real MCP Server (Phase 2)
 
-Implementación mínima y real en **TypeScript estricto** con `@modelcontextprotocol/sdk` que materializa las mismas primitivas demostradas en el simulador de Fase 1 de **MCP Visual Lab**:
+Minimal, production-style **strict TypeScript** MCP server built with `@modelcontextprotocol/sdk` implementing the exact same primitives demonstrated in Phase 1 of **MCP Visual Lab**:
 
-- **Tool `get_order_status`** (`orderId: string`, `includeItems?: boolean`): valida el formato `ORD-YYYY-NNNN` y devuelve pedidos de ejemplo (`ORD-2026-4821`, `ORD-2026-9910`, `ORD-2026-7304`). Ante un formato inválido devuelve un resultado con `isError: true` y un mensaje claro (`ValidationError`) para que el LLM se autocorrija.
-- **Resource `docs://architecture`**: recurso de solo lectura (`text/markdown`) con el resumen técnico de MCP Visual Lab.
-- **Prompt `code-review-security`**: plantilla parametrizada (`language`) para auditoría de seguridad AppSec.
+- **Tool `get_order_status`** (`orderId: string`, `includeItems?: boolean`): validates the `ORD-YYYY-NNNN` format and returns sample orders (`ORD-2026-4821`, `ORD-2026-9910`, `ORD-2026-7304`). When given an invalid format, it returns a tool result with `isError: true` and an actionable `ValidationError` message so the LLM can self-correct and retry.
+- **Resource `docs://architecture`**: read-only resource (`text/markdown`) returning a technical summary of MCP Visual Lab's architecture.
+- **Prompt `code-review-security`**: parameterized template (`language`) returning a structured AppSec code review prompt.
 
 ---
 
-## Arquitectura
+## Architecture
 
 ```text
 mcp-server-example/
 ├── src/
-│   ├── domain/                  # 100% desacoplado de @modelcontextprotocol/sdk y HTTP
-│   │   ├── orders.ts            # Repositorio en memoria + validación ORD-YYYY-NNNN
-│   │   ├── architectureDoc.ts   # Contenido de docs://architecture
-│   │   ├── securityPrompt.ts    # Generador de plantilla code-review-security
-│   │   └── domain.test.ts       # Tests unitarios de dominio
-│   ├── mcp/                     # Adaptador MCP y transportes
-│   │   ├── server.ts            # Registro de Tools, Resources y Prompts
-│   │   ├── transports.ts        # Transporte stdio y Streamable HTTP (/mcp + /health)
+│   ├── domain/                  # 100% decoupled from @modelcontextprotocol/sdk and HTTP
+│   │   ├── orders.ts            # In-memory repository + ORD-YYYY-NNNN validation
+│   │   ├── architectureDoc.ts   # Content for docs://architecture
+│   │   ├── securityPrompt.ts    # Template builder for code-review-security
+│   │   └── domain.test.ts       # Domain unit tests
+│   ├── mcp/                     # MCP adapter & transports
+│   │   ├── server.ts            # Tools, Resources, and Prompts registration
+│   │   ├── transports.ts        # stdio and Streamable HTTP (/mcp + /health) transports
 │   │   └── server.integration.test.ts
-│   └── index.ts                 # Punto de entrada (MCP_TRANSPORT=stdio | http)
-├── Dockerfile                   # Build multi-stage node:22-alpine (puerto 3001)
+│   └── index.ts                 # Entry point (MCP_TRANSPORT=stdio | http)
+├── Dockerfile                   # Multi-stage node:22-alpine build (port 3001)
 └── package.json
 ```
 
 ---
 
-## Desarrollo y tests locales
+## Local Development & Tests
 
 ```bash
 cd mcp-server-example
@@ -39,25 +39,25 @@ npm run test
 npm run build
 ```
 
-Arranque manual:
+Manual startup:
 
 ```bash
-# Modo stdio (por defecto, pensado para clientes MCP locales)
+# stdio mode (default, for local MCP clients)
 npm run start
 
-# Modo Streamable HTTP en http://localhost:3001/mcp
+# Streamable HTTP mode at http://localhost:3001/mcp
 npm run start:http
 ```
 
 ---
 
-## Probar en local con VS Code (transporte `stdio`)
+## Test Locally with VS Code (`stdio` transport)
 
-1. Compila el servidor primero:
+1. Build the server first:
    ```bash
    cd mcp-server-example && npm install && npm run build
    ```
-2. Crea o añade lo siguiente en `.vscode/mcp.json` en la raíz de tu workspace (ajustando la ruta absoluta a tu repositorio):
+2. Create or update `.vscode/mcp.json` in your workspace root (replacing the placeholder with the absolute path to this repository):
 
 ```json
 {
@@ -65,29 +65,29 @@ npm run start:http
     "orders-mcp-server": {
       "type": "stdio",
       "command": "node",
-      "args": ["/RUTA/ABSOLUTA/A/mcp-visual-lab/mcp-server-example/dist/index.js"]
+      "args": ["/ABSOLUTE/PATH/TO/mcp-visual-lab/mcp-server-example/dist/index.js"]
     }
   }
 }
 ```
 
-3. Reinicia los servidores MCP desde la paleta de comandos de VS Code (`MCP: List Servers`) y prueba:
-   - Preguntar al chat: *"¿Cuál es el estado del pedido `ORD-2026-4821`?"* (o provoca la autocorrección pasando `"4821"`).
-   - Adjuntar el recurso `docs://architecture`.
-   - Invocar el prompt `/code-review-security` indicando `typescript`.
+3. Restart MCP servers from the VS Code Command Palette (`MCP: List Servers`) and try:
+   - Asking chat: *"What is the status of order `ORD-2026-4821`?"* (or trigger self-correction by passing `"4821"`).
+   - Attaching the `docs://architecture` resource.
+   - Invoking the `/code-review-security` prompt with `typescript`.
 
 ---
 
-## Probar en local con Kilo Code (transporte `stdio`)
+## Test Locally with Kilo Code (`stdio` transport)
 
-Añade el servidor en tu configuración de MCP de Kilo Code (`mcp_settings.json` o `.kilocode/mcp.json`):
+Add the server to your Kilo Code MCP configuration (`mcp_settings.json` or `.kilocode/mcp.json`):
 
 ```json
 {
   "mcpServers": {
     "orders-mcp-server": {
       "command": "node",
-      "args": ["/RUTA/ABSOLUTA/A/mcp-visual-lab/mcp-server-example/dist/index.js"],
+      "args": ["/ABSOLUTE/PATH/TO/mcp-visual-lab/mcp-server-example/dist/index.js"],
       "env": {
         "MCP_TRANSPORT": "stdio"
       }
@@ -96,29 +96,29 @@ Añade el servidor en tu configuración de MCP de Kilo Code (`mcp_settings.json`
 }
 ```
 
-> Todos los logs de arranque y diagnóstico del servidor se escriben exclusivamente por `stderr` para no contaminar el flujo JSON-RPC de `stdout`.
+> All startup and diagnostic logs are written strictly to `stderr` so the JSON-RPC stream on `stdout` is never corrupted.
 
 ---
 
-## Probar con Docker (transporte `Streamable HTTP`)
+## Test with Docker (`Streamable HTTP` transport)
 
-Desde la raíz del repositorio `mcp-visual-lab`:
+From the root of the `mcp-visual-lab` repository:
 
 ```bash
 docker compose up --build
 ```
 
-Esto levanta ambos servicios:
-- **Simulador Web (Fase 1):** `http://localhost:8080`
-- **Servidor MCP real (Fase 2):** `http://localhost:3001/mcp` (health check en `http://localhost:3001/health`)
+This starts both services:
+- **Web Simulator (Phase 1):** `http://localhost:8080`
+- **Real MCP Server (Phase 2):** `http://localhost:3001/mcp` (health check at `http://localhost:3001/health`)
 
-Verificación rápida del endpoint de salud:
+Quick health check:
 
 ```bash
 curl http://localhost:3001/health
 ```
 
-Configuración para clientes MCP compatibles con **Streamable HTTP** (ej. `.vscode/mcp.json`):
+Configuration for MCP clients supporting **Streamable HTTP** (e.g. `.vscode/mcp.json`):
 
 ```json
 {
@@ -131,4 +131,4 @@ Configuración para clientes MCP compatibles con **Streamable HTTP** (ej. `.vsco
 }
 ```
 
-> Por seguridad, el transporte HTTP valida la cabecera `Origin` (protección contra DNS rebinding), aceptando peticiones sin `Origin` (clientes CLI/IDE) u orígenes `localhost` / `127.0.0.1`.
+> For security, the HTTP transport validates the `Origin` header (DNS rebinding protection), allowing requests without an `Origin` header (CLI/IDE clients) or from `localhost` / `127.0.0.1`.
