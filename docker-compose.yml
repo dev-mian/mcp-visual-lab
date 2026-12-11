@@ -7,15 +7,15 @@ services:
       - "8080:80"
     restart: unless-stopped
 
-  # ---------------------------------------------------------------------------
-  # Fase 2 (Futuro): Servidor MCP real en local
-  # ---------------------------------------------------------------------------
-  # mcp-server:
-  #   build:
-  #     context: ./mcp-server-example
-  #     dockerfile: Dockerfile
-  #   ports:
-  #     - "3001:3001"
-  #   environment:
-  #     - NODE_ENV=production
-  #   restart: unless-stopped
+  mcp-server:
+    build:
+      context: ./mcp-server-example
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - MCP_TRANSPORT=http
+      - PORT=3001
+      - HOST=0.0.0.0
+    restart: unless-stopped

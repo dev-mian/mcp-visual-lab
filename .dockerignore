@@ -5,6 +5,7 @@ dist-ssr
 .github
 .gitignore
 docs
+mcp-server-example
 .env
 .env.*
 *.local
